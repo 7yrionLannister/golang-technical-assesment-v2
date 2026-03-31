@@ -17,8 +17,8 @@ This is a Golang-based microservice designed to report the energy consumption of
 
 To run the application locally, you can use the following commands:
 ```bash
-docker compose up -d
-go run cmd/api/main.go
+make docker-up
+make run
 ```
 
 This will start the application on `localhost:8181`.
@@ -30,7 +30,7 @@ Whenever you change the OpenAPI specification files or the interfaces mocked wit
 
 Run the tests using:
 ```sh
-go test -v ./...
+make test
 ```
 
 <!-- TODO: k6 integration tests -->
