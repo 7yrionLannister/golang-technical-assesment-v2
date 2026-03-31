@@ -58,6 +58,9 @@ type ServerInterface interface {
 	// Get consumption report.
 	// (GET /consumption)
 	GetConsumption(w http.ResponseWriter, r *http.Request, params GetConsumptionParams)
+	// Check service availability
+	// (GET /health)
+	GetHealth(w http.ResponseWriter, r *http.Request)
 	// Get OpenAPI specification
 	// (GET /swagger.json)
 	GetOpenapi(w http.ResponseWriter, r *http.Request)
@@ -148,6 +151,20 @@ func (siw *ServerInterfaceWrapper) GetConsumption(w http.ResponseWriter, r *http
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.GetConsumption(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetHealth operation middleware
+func (siw *ServerInterfaceWrapper) GetHealth(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetHealth(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -292,6 +309,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	}
 
 	m.HandleFunc("GET "+options.BaseURL+"/consumption", wrapper.GetConsumption)
+	m.HandleFunc("GET "+options.BaseURL+"/health", wrapper.GetHealth)
 	m.HandleFunc("GET "+options.BaseURL+"/swagger.json", wrapper.GetOpenapi)
 
 	return m
@@ -332,6 +350,23 @@ func (response GetConsumption500JSONResponse) VisitGetConsumptionResponse(w http
 	return json.NewEncoder(w).Encode(response)
 }
 
+type GetHealthRequestObject struct {
+}
+
+type GetHealthResponseObject interface {
+	VisitGetHealthResponse(w http.ResponseWriter) error
+}
+
+type GetHealth200TextResponse string
+
+func (response GetHealth200TextResponse) VisitGetHealthResponse(w http.ResponseWriter) error {
+	w.Header().Set("Content-Type", "text/plain")
+	w.WriteHeader(200)
+
+	_, err := w.Write([]byte(response))
+	return err
+}
+
 type GetOpenapiRequestObject struct {
 }
 
@@ -353,6 +388,9 @@ type StrictServerInterface interface {
 	// Get consumption report.
 	// (GET /consumption)
 	GetConsumption(ctx context.Context, request GetConsumptionRequestObject) (GetConsumptionResponseObject, error)
+	// Check service availability
+	// (GET /health)
+	GetHealth(ctx context.Context, request GetHealthRequestObject) (GetHealthResponseObject, error)
 	// Get OpenAPI specification
 	// (GET /swagger.json)
 	GetOpenapi(ctx context.Context, request GetOpenapiRequestObject) (GetOpenapiResponseObject, error)
@@ -413,6 +451,30 @@ func (sh *strictHandler) GetConsumption(w http.ResponseWriter, r *http.Request, 
 	}
 }
 
+// GetHealth operation middleware
+func (sh *strictHandler) GetHealth(w http.ResponseWriter, r *http.Request) {
+	var request GetHealthRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.GetHealth(ctx, request.(GetHealthRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetHealth")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetHealthResponseObject); ok {
+		if err := validResponse.VisitGetHealthResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // GetOpenapi operation middleware
 func (sh *strictHandler) GetOpenapi(w http.ResponseWriter, r *http.Request) {
 	var request GetOpenapiRequestObject
@@ -440,25 +502,26 @@ func (sh *strictHandler) GetOpenapi(w http.ResponseWriter, r *http.Request) {
 // Base64 encoded, gzipped, json marshaled Swagger object
 var swaggerSpec = []string{
 
-	"H4sIAAAAAAAC/7xWf2/bNhD9KsRtf3SALMvu2qb6a0abDcmWJWgKDFlgBDR1lthRpEpS8bTC3304UrH8",
-	"K0mB/QACRDSp47t3797pCwhTN0aj9g7yL+BEhTUPj7UpULm7U4227N4Z7dq68dJo2musadB6ieEkF17e",
-	"Iz0V6ISV/TGYhd8ZhghMhBBYQALSYx3eXBpbcw85LJXhHhLwXYOQg27rBVpYb37g1vKO1rwoLDp35LK4",
-	"wVYVWmS+QlajR8ukY8oI7sPF+CevG0Wob2GSnZxk7IIruWjZlZHaJ/0qYe9m7G02ff0K5hsEzlupS4IQ",
-	"4t7JgjBsBZzMkyGfVmp/MuQjtceSElonYPFzKy0WhKFnbkhrK/pwtVl8QuHD1X1NrDX2sA7CFKEKRxA7",
-	"x8tje3t4QoTh/BMQrtBKU0jxpDAK7vldaXlT0WpT9W8tLiGHb8aD9sa98MaPqu6IFpqAYa8Mt3DeamTT",
-	"bPqSjdh5q7rwDAlsntmIzdqydT7uzOdbijzgbvfSPb62EtzAOSRtnYBD0Vrpu2tKM5KzQG7R3vHWV8Py",
-	"xwcBnf/2EZLYjhQq7g6CqrxvYE2RpV6aWHztufCBjZpLBTkUXEtU6RKt5rrAv17+0KZSoJMpFm0qDKW3",
-	"20QfsDHWh+7Z6dqwz8yScebQ0wMqFN5KIX0XG82lkICSArULQtM8AJ81XFTIpmkGCbRW9dhdPh6vVquU",
-	"h+3U2HLcv+vGv5y9O/31+nQ0TbO08rUKVZBeUbioC7YlDDa7OoME7tG6mMMkzdKM3jENat5IyOFlOgn3",
-	"N9xXgfux2JVtif7QUT6gb612j7GxNJYhF1XvM7Skk1EFbIF+haiZ89z699wj47pgqAt6JqqoTzgFOisg",
-	"h5/Qb4udoFoeeYX8dh/ZRXS2wjFv2FIqWi26NBhco4ILeNsiiQNy+Nyi7SB5qMjGYLalHI/HJtzp1Wcd",
-	"7bBD9tFeEwWsIA5exHA5u7m5uRldXIzev/8uHXwZcphmkzej7M1oOvmYZXn4+x2OJxKovaO4T6ayyaA/",
-	"eeCA+3hPdfH1aKevR9lkNHn7LFrUxX+ANdowe8F1R115WxvtK9UlbIX4B/0vuFTdfA92f+oRpL2PPYUT",
-	"dVuT/w2B4n2QQLjwyNxczymgawz1OMWYZtmDb6EO7cebRkkRmmL8ycXOHO78iqlxbCgFk9wTZCsEOrds",
-	"Fdt0IQn5+38fUZzURzCc6XuuZMEC9yx0uyMMr/5XDJ5Gg2IO7T1ahv3BYVwF79kZVLdzKqRr65rbLhrX",
-	"jivaMEFIbp6XLn5TDMWYU/CxW/GyRJs+ZPOs+142qGdXZ8w1KOSyJ4OM77iTXvbG/w8Ftz/FD/i7/DmS",
-	"tUPGUazx7UhzNPRhFOb0eaoq43x+kp1MgPjtudvn5PIhU8csKvqmpQFwOJvSoZm32V/P138HAAD//2V2",
-	"Q83wCwAA",
+	"H4sIAAAAAAAC/7xW/W/bNhD9V4jbfugAWZbdtU3104I029IuS9AWGLLACGjqbLGlSJUfcb3C//twpGz5",
+	"q0mBfQABQprU8d3ju3f8AsI0rdGovYPyCzhRY8PjsDEVKnd3rtHOl2dGu9C0XhpNa601LVovMe7kwst7",
+	"pFGFTljZbYPT+DvDGIGJGAIryEB6bOKXM2Mb7qGEmTLcQwZ+2SKUoEMzRQurzQ/cWr6kOa8qi84dOSwt",
+	"sEWNFpmvkTXo0TLpmDKC+3gwfuZNqwj1LYyKk5OCXXIlp4FdG6l91s0ydnbKXhbj589gskHgvJV6ThBi",
+	"3DtZEYatgKNJ1ucTpPYnfT5Se5xTQqsMLH4K0mJFGDrm+rS2ovdHm+kHFD4e3d2JtcYe3oMwVbyFI4id",
+	"4/Nja3t4YoR+/wMQrtFKU0nxoDAq7vnd3PK2ptnm1r+3OIMSvhv22ht2wht+VXVHtNBGDHvXcAuvg0Y2",
+	"LsZP2YC9DmoZx5DBZswG7DTMg/NpZTLZUuQBd7uH7vG1leAGziFpqwwcimClX76jNBM5U+QW7R0Pvu6n",
+	"P68F9PqP95ClcqRQabUXVO19CyuKLPXMpMvXngsf2Wi4VFBCxbVElc/Qaq4r/OvpTyGXAp3MsQq5MJTe",
+	"bhG9xdZYH6tnp2rjOjMzxplDTwNUKLyVQvplKjSXQwZKCtQuCk3zCPy05aJGNs4LyCBY1WF35XC4WCxy",
+	"HpdzY+fD7ls3/O3i7Pz3d+eDcV7ktW9UvAXpFYVLumBbwmCn1xeQwT1al3IY5UVe0DemRc1bCSU8zUfx",
+	"/Jb7OnI/FLuynaM/dJS36IPV7mtszIxlyEXd+QxNaWdSAZuiXyBq5jy3/hX3yLiuGOqKxkQV1QmnQBcV",
+	"lPAL+m2xE1TLE69Q3u4ju0zOVjnmDZtJRbPpMo8G16roAt4GJHFACZ8C2iVk6xvZGMy2lNP2VIQ7tfqo",
+	"ox1WyD7ad0QBq4iDJylcyW5ubm4Gl5eDV69+yHtfhhLGxejFoHgxGI/eF0UZ//6E44lEau8o7oOpbDLo",
+	"dh444D7ec119O9rx80ExGoxePooWdfUfYE02zJ5wvaSqvG2M9rVaZmyB+JH+V1yq5WQPdrfrK0g7H3sI",
+	"J+rQkP/1gdJ5kEE88EjfXE0ooGsN1TjFGBfF2rdQx/LjbaukiEUx/OBSZfZnfkPXONaUoknuCTIIgc7N",
+	"gmKbKiQh//jvI0qd+giGC33PlaxY5J7FaneE4dn/isFTa1DMob1Hy7Db2Ler6D07jep2QhfpQtNwu0zG",
+	"teOKNnYQkpvnc5feFP1lTCj4sEauUtN70HfHRcGu3jA5i75KGKVAes+FNpqpDVqTtI546a/phEcV5/Gz",
+	"H7aKS737ivgCLmmEhvdcBVLy1ZvEzYb7fYUfELz+YsPWWY3i4yYVfs+l4lOpiOnIjFvw+Rxtvr7nR/vS",
+	"VYv69PqCuRaFnHUyoZZwvMdcdS3xH5bi/vvm8cRJJkexpq+TAFOr6x8JJT3cVW2cL09GJyMg5XWq2ufk",
+	"ap2pYxYVvfapNR527by3uW1driarvwMAAP//QuDVXQoNAAA=",
 }
 
 // GetSwagger returns the content of the embedded swagger specification file

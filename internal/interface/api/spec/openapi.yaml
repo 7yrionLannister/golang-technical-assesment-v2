@@ -82,6 +82,22 @@ paths:
                 $ref: "./models.yaml#/components/schemas/Error"
       security:
         - bearer_auth: []
+  /health:
+    get:
+      summary: Check service availability
+      description: Returns 200 OK if the service is up and running
+      operationId: getHealth
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: string
+              examples:
+                success:
+                  value: 'OK'
+                
   /swagger.json:
     get:
       summary: Get OpenAPI specification

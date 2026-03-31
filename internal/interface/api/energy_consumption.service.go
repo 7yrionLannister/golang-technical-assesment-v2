@@ -118,3 +118,7 @@ func (*EnergyConsumptionService) GetOpenapi(ctx context.Context, request GetOpen
 	}
 	return GetOpenapi200JSONResponse(*v), nil
 }
+
+func (*EnergyConsumptionService) GetHealth(ctx context.Context, request GetHealthRequestObject) (GetHealthResponseObject, error) {
+	return GetHealth200TextResponse("OK"), nil
+}

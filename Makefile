@@ -15,6 +15,9 @@ docker-up:
 docker-down:
 	docker compose down
 
+generate:
+	go generate -v ./...
+
 run:
 	go run cmd/api/main.go
 

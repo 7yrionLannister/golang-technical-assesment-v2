@@ -1,5 +1,7 @@
 FROM golang:1.24-alpine AS builder
 
+# TODO: add HEALTHCHECK
+
 # Uncomment the following line if you need access to the timezone data.
 RUN apk add --no-cache tzdata ca-certificates
 
