@@ -11,11 +11,11 @@ import (
 )
 
 type FakeEnergyConsumptionRepositoryInterface struct {
-	GetDailyEnergyConsumptionsBetweenDatesStub        func(context.Context, []uint8, time.Time, time.Time) ([]view.DailyEnergyConsumption, error)
+	GetDailyEnergyConsumptionsBetweenDatesStub        func(context.Context, []int, time.Time, time.Time) ([]view.DailyEnergyConsumption, error)
 	getDailyEnergyConsumptionsBetweenDatesMutex       sync.RWMutex
 	getDailyEnergyConsumptionsBetweenDatesArgsForCall []struct {
 		arg1 context.Context
-		arg2 []uint8
+		arg2 []int
 		arg3 time.Time
 		arg4 time.Time
 	}
@@ -31,17 +31,17 @@ type FakeEnergyConsumptionRepositoryInterface struct {
 	invocationsMutex sync.RWMutex
 }
 
-func (fake *FakeEnergyConsumptionRepositoryInterface) GetDailyEnergyConsumptionsBetweenDates(arg1 context.Context, arg2 []uint8, arg3 time.Time, arg4 time.Time) ([]view.DailyEnergyConsumption, error) {
-	var arg2Copy []uint8
+func (fake *FakeEnergyConsumptionRepositoryInterface) GetDailyEnergyConsumptionsBetweenDates(arg1 context.Context, arg2 []int, arg3 time.Time, arg4 time.Time) ([]view.DailyEnergyConsumption, error) {
+	var arg2Copy []int
 	if arg2 != nil {
-		arg2Copy = make([]uint8, len(arg2))
+		arg2Copy = make([]int, len(arg2))
 		copy(arg2Copy, arg2)
 	}
 	fake.getDailyEnergyConsumptionsBetweenDatesMutex.Lock()
 	ret, specificReturn := fake.getDailyEnergyConsumptionsBetweenDatesReturnsOnCall[len(fake.getDailyEnergyConsumptionsBetweenDatesArgsForCall)]
 	fake.getDailyEnergyConsumptionsBetweenDatesArgsForCall = append(fake.getDailyEnergyConsumptionsBetweenDatesArgsForCall, struct {
 		arg1 context.Context
-		arg2 []uint8
+		arg2 []int
 		arg3 time.Time
 		arg4 time.Time
 	}{arg1, arg2Copy, arg3, arg4})
@@ -64,13 +64,13 @@ func (fake *FakeEnergyConsumptionRepositoryInterface) GetDailyEnergyConsumptions
 	return len(fake.getDailyEnergyConsumptionsBetweenDatesArgsForCall)
 }
 
-func (fake *FakeEnergyConsumptionRepositoryInterface) GetDailyEnergyConsumptionsBetweenDatesCalls(stub func(context.Context, []uint8, time.Time, time.Time) ([]view.DailyEnergyConsumption, error)) {
+func (fake *FakeEnergyConsumptionRepositoryInterface) GetDailyEnergyConsumptionsBetweenDatesCalls(stub func(context.Context, []int, time.Time, time.Time) ([]view.DailyEnergyConsumption, error)) {
 	fake.getDailyEnergyConsumptionsBetweenDatesMutex.Lock()
 	defer fake.getDailyEnergyConsumptionsBetweenDatesMutex.Unlock()
 	fake.GetDailyEnergyConsumptionsBetweenDatesStub = stub
 }
 
-func (fake *FakeEnergyConsumptionRepositoryInterface) GetDailyEnergyConsumptionsBetweenDatesArgsForCall(i int) (context.Context, []uint8, time.Time, time.Time) {
+func (fake *FakeEnergyConsumptionRepositoryInterface) GetDailyEnergyConsumptionsBetweenDatesArgsForCall(i int) (context.Context, []int, time.Time, time.Time) {
 	fake.getDailyEnergyConsumptionsBetweenDatesMutex.RLock()
 	defer fake.getDailyEnergyConsumptionsBetweenDatesMutex.RUnlock()
 	argsForCall := fake.getDailyEnergyConsumptionsBetweenDatesArgsForCall[i]

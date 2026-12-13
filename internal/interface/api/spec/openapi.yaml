@@ -34,7 +34,6 @@ paths:
             minItems: 1
             items:
               type: integer
-              format: uint8
         - name: start_date
           in: query
           description: "Start date (format: YYYY-MM-DD)."

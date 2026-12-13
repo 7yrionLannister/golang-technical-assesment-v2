@@ -34,7 +34,7 @@ func New(repo repository.EnergyConsumptionRepositoryInterface) *ReportModule {
 
 func (module *ReportModule) Generate(
 	ctx context.Context,
-	meterIDs []uint8,
+	meterIDs []int,
 	startDate time.Time,
 	endDate time.Time,
 	period Period,
@@ -65,7 +65,7 @@ func (module *ReportModule) Generate(
 	}
 
 	periods := buildPeriods(startDate, endDate, period)
-	consumptionByMeterAndDate := make(map[uint8]map[time.Time]float32, len(orderedMeterIDs))
+	consumptionByMeterAndDate := make(map[int]map[time.Time]float32, len(orderedMeterIDs))
 	for _, dailyConsumption := range dailyConsumptions {
 		date := utcDate(dailyConsumption.Date)
 		if _, ok := consumptionByMeterAndDate[dailyConsumption.MeterID]; !ok {
@@ -96,9 +96,9 @@ func (module *ReportModule) Generate(
 	return report, nil
 }
 
-func uniqueMeterIDs(meterIDs []uint8) []uint8 {
-	seen := make(map[uint8]struct{}, len(meterIDs))
-	uniqueIDs := make([]uint8, 0, len(meterIDs))
+func uniqueMeterIDs(meterIDs []int) []int {
+	seen := make(map[int]struct{}, len(meterIDs))
+	uniqueIDs := make([]int, 0, len(meterIDs))
 	for _, meterID := range meterIDs {
 		if _, exists := seen[meterID]; exists {
 			continue

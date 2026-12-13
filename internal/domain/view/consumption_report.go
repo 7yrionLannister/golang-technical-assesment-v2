@@ -3,7 +3,7 @@ package view
 import "time"
 
 type DailyEnergyConsumption struct {
-	MeterID          uint8
+	MeterID          int
 	Date             time.Time
 	TotalConsumption float32
 }
@@ -14,7 +14,7 @@ type ConsumptionPeriod struct {
 }
 
 type MeterConsumption struct {
-	MeterID uint8
+	MeterID int
 	Active  []float32
 }
 

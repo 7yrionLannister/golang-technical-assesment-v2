@@ -9,7 +9,7 @@ components:
       properties:
         meter_id:
           type: integer
-          format: uint8
+          format: int
           examples: [1]
         address:
           type: string

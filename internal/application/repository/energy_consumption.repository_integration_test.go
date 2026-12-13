@@ -32,7 +32,7 @@ func TestGetDailyEnergyConsumptionsBetweenDates_PostgresIntegration(t *testing.T
 	repo := NewEnergyConsumptionRepository(database)
 	result, err := repo.GetDailyEnergyConsumptionsBetweenDates(
 		context.Background(),
-		[]uint8{7},
+		[]int{7},
 		date("2025-03-01T00:00:00Z"),
 		date("2025-03-02T00:00:00Z"),
 	)

@@ -22,7 +22,7 @@ type EnergyConsumption struct {
 
 	// Address Address where the meter is located
 	Address string `json:"address"`
-	MeterId uint8  `json:"meter_id"`
+	MeterId int    `json:"meter_id"`
 }
 
 // Error defines model for Error.
@@ -46,7 +46,7 @@ var swaggerSpec = []string{
 	"eFyu10v1Qw+0y+o1kJfm8mrU00Z9X66+fYXtqCAJk++KhIr7TrZouAJ83DbTPJm8rKd5yAt2ZaBTA4y/",
 	"MjHaouHi3DTWFfpEHXY/0UihfmYOfL8AE2y1f0ZqSrqby90IqQhT/Rz3KzIFS+bDU7Ba9HvHOvblNe75",
 	"M+MeWvi0mM5scbmxxf2Bzaw9VvIbx9/gJXtUq+Xqi3pQL3k41BgaGGP1oDa5y0nOme326vju3Pqf9Mah",
-	"q8lGOfc2lS7y+wCtz8PQQIjodSRooXRp6dM5c/oXAAD//2LqOpNyAwAA",
+	"q8lGOfc2lS7y+wCtz8PQQIjodSRooXRp6dM5c/o3AGLqOpNyAwAA",
 }
 
 // GetSwagger returns the content of the embedded swagger specification file

@@ -23,7 +23,7 @@ func TestGenerateDailyReportIncludesMissingMetersAndPreservesRequestedOrder(t *t
 
 	report, err := New(repo).Generate(
 		context.Background(),
-		[]uint8{8, 3, 8, 5},
+		[]int{8, 3, 8, 5},
 		startDate,
 		date("2025-07-02"),
 		Daily,
@@ -38,7 +38,7 @@ func TestGenerateDailyReportIncludesMissingMetersAndPreservesRequestedOrder(t *t
 	}, report.Meters)
 	require.Equal(t, 1, repo.GetDailyEnergyConsumptionsBetweenDatesCallCount())
 	_, meterIDs, calledStart, calledEnd := repo.GetDailyEnergyConsumptionsBetweenDatesArgsForCall(0)
-	assert.Equal(t, []uint8{8, 3, 5}, meterIDs)
+	assert.Equal(t, []int{8, 3, 5}, meterIDs)
 	assert.Equal(t, startDate, calledStart)
 	assert.Equal(t, date("2025-07-02"), calledEnd)
 }
@@ -54,7 +54,7 @@ func TestGenerateWeeklyReportUsesInclusiveNonOverlappingPeriods(t *testing.T) {
 
 	report, err := New(repo).Generate(
 		context.Background(),
-		[]uint8{1},
+		[]int{1},
 		date("2025-06-01"),
 		date("2025-06-09"),
 		Weekly,
@@ -119,7 +119,7 @@ func TestGenerateMonthlyReportClampsFromOriginalAnchor(t *testing.T) {
 			repo.GetDailyEnergyConsumptionsBetweenDatesReturns(test.readings, nil)
 			report, err := New(repo).Generate(
 				context.Background(),
-				[]uint8{1},
+				[]int{1},
 				date(test.start),
 				date(test.end),
 				Monthly,
@@ -140,7 +140,7 @@ func TestGenerateSingleDayReportIncludesThatDate(t *testing.T) {
 
 	report, err := New(repo).Generate(
 		context.Background(),
-		[]uint8{4},
+		[]int{4},
 		date("2025-01-01"),
 		date("2025-01-01"),
 		Daily,
@@ -156,7 +156,7 @@ func TestGenerateSingleDayReportIncludesThatDate(t *testing.T) {
 func TestGenerateRejectsInvalidInputsBeforeReading(t *testing.T) {
 	tests := []struct {
 		name     string
-		meterIDs []uint8
+		meterIDs []int
 		start    time.Time
 		end      time.Time
 		period   Period
@@ -171,7 +171,7 @@ func TestGenerateRejectsInvalidInputsBeforeReading(t *testing.T) {
 		},
 		{
 			name:     "reversed dates",
-			meterIDs: []uint8{1},
+			meterIDs: []int{1},
 			start:    date("2025-01-02"),
 			end:      date("2025-01-01"),
 			period:   Daily,
@@ -179,7 +179,7 @@ func TestGenerateRejectsInvalidInputsBeforeReading(t *testing.T) {
 		},
 		{
 			name:     "unsupported period",
-			meterIDs: []uint8{1},
+			meterIDs: []int{1},
 			start:    date("2025-01-01"),
 			end:      date("2025-01-01"),
 			period:   "yearly",
@@ -204,7 +204,7 @@ func TestGenerateReturnsRepositoryErrors(t *testing.T) {
 
 	_, err := New(repo).Generate(
 		context.Background(),
-		[]uint8{1},
+		[]int{1},
 		date("2025-01-01"),
 		date("2025-01-01"),
 		Daily,

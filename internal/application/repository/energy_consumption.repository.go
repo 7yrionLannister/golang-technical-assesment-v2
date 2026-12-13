@@ -12,7 +12,7 @@ import (
 
 //go:generate go tool counterfeiter . EnergyConsumptionRepositoryInterface
 type EnergyConsumptionRepositoryInterface interface {
-	GetDailyEnergyConsumptionsBetweenDates(ctx context.Context, meterIDs []uint8, startDate time.Time, endDate time.Time) ([]view.DailyEnergyConsumption, error)
+	GetDailyEnergyConsumptionsBetweenDates(ctx context.Context, meterIDs []int, startDate time.Time, endDate time.Time) ([]view.DailyEnergyConsumption, error)
 }
 
 type EnergyConsumptionRepository struct {
@@ -27,7 +27,7 @@ func NewEnergyConsumptionRepository(database *gorm.DB) EnergyConsumptionReposito
 
 func (repo *EnergyConsumptionRepository) GetDailyEnergyConsumptionsBetweenDates(
 	ctx context.Context,
-	meterIDs []uint8,
+	meterIDs []int,
 	startDate time.Time,
 	endDate time.Time,
 ) ([]view.DailyEnergyConsumption, error) {

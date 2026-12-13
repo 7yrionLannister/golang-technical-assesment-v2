@@ -31,7 +31,7 @@ func TestGetConsumptionMapsReportToHTTPResponse(t *testing.T) {
 
 	response, err := handler.GetConsumption(context.Background(), GetConsumptionRequestObject{
 		Params: GetConsumptionParams{
-			MeterId:   []uint8{2, 1},
+			MeterId:   []int{2, 1},
 			StartDate: types.Date{Time: date("2025-01-01")},
 			EndDate:   types.Date{Time: date("2025-01-02")},
 			Period:    Daily,
@@ -43,14 +43,14 @@ func TestGetConsumptionMapsReportToHTTPResponse(t *testing.T) {
 	require.True(t, ok)
 	require.Len(t, result.DataGraph, 2)
 	assert.Equal(t, []string{"January 1, 2025", "January 2, 2025"}, result.Period)
-	assert.Equal(t, uint8(2), result.DataGraph[0].MeterId)
+	assert.Equal(t, int(2), result.DataGraph[0].MeterId)
 	assert.Equal(t, []float32{3, 0}, result.DataGraph[0].Active)
 	assert.NotEmpty(t, result.DataGraph[0].Address)
-	assert.Equal(t, uint8(1), result.DataGraph[1].MeterId)
+	assert.Equal(t, int(1), result.DataGraph[1].MeterId)
 	assert.Equal(t, []float32{0, 4}, result.DataGraph[1].Active)
 	require.Equal(t, 1, repo.GetDailyEnergyConsumptionsBetweenDatesCallCount())
 	_, meterIDs, _, _ := repo.GetDailyEnergyConsumptionsBetweenDatesArgsForCall(0)
-	assert.Equal(t, []uint8{2, 1}, meterIDs)
+	assert.Equal(t, []int{2, 1}, meterIDs)
 }
 
 func TestGetConsumptionMapsInvalidRangeToClientError(t *testing.T) {
@@ -59,7 +59,7 @@ func TestGetConsumptionMapsInvalidRangeToClientError(t *testing.T) {
 
 	response, err := handler.GetConsumption(context.Background(), GetConsumptionRequestObject{
 		Params: GetConsumptionParams{
-			MeterId:   []uint8{1},
+			MeterId:   []int{1},
 			StartDate: types.Date{Time: date("2025-01-02")},
 			EndDate:   types.Date{Time: date("2025-01-01")},
 			Period:    Daily,
@@ -99,7 +99,7 @@ func TestGetConsumptionMapsRepositoryErrorToServerError(t *testing.T) {
 
 	response, err := handler.GetConsumption(context.Background(), GetConsumptionRequestObject{
 		Params: GetConsumptionParams{
-			MeterId:   []uint8{1},
+			MeterId:   []int{1},
 			StartDate: types.Date{Time: date("2025-01-01")},
 			EndDate:   types.Date{Time: date("2025-01-01")},
 			Period:    Daily,
