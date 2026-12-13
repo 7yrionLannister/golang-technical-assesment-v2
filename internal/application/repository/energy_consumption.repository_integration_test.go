@@ -14,6 +14,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
+	gormschema "gorm.io/gorm/schema"
 )
 
 func TestGetDailyEnergyConsumptionsBetweenDates_PostgresIntegration(t *testing.T) {
@@ -88,7 +89,10 @@ func openIntegrationDatabase(t *testing.T) *gorm.DB {
 	query := scopedURL.Query()
 	query.Set("search_path", schema)
 	scopedURL.RawQuery = query.Encode()
-	testDatabase, err = gorm.Open(postgres.New(postgres.Config{DSN: scopedURL.String(), DriverName: "pgx"}), &gorm.Config{})
+	testDatabase, err = gorm.Open(
+		postgres.New(postgres.Config{DSN: scopedURL.String(), DriverName: "pgx"}),
+		&gorm.Config{NamingStrategy: gormschema.NamingStrategy{SingularTable: true}},
+	)
 	require.NoError(t, err)
 
 	return testDatabase
