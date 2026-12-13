@@ -141,10 +141,7 @@ func buildPeriods(startDate time.Time, endDate time.Time, period Period) []view.
 func addMonthsClamped(anchor time.Time, months int) time.Time {
 	targetMonth := time.Date(anchor.Year(), anchor.Month()+time.Month(months), 1, 0, 0, 0, 0, time.UTC)
 	lastDay := targetMonth.AddDate(0, 1, -1).Day()
-	day := anchor.Day()
-	if day > lastDay {
-		day = lastDay
-	}
+	day := min(anchor.Day(), lastDay)
 	return time.Date(targetMonth.Year(), targetMonth.Month(), day, 0, 0, 0, 0, time.UTC)
 }
 
