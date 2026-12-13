@@ -40,13 +40,13 @@ type PeriodicConsumption struct {
 // Base64 encoded, gzipped, json marshaled Swagger object
 var swaggerSpec = []string{
 
-	"H4sIAAAAAAAC/3xSTYsbMQz9K0btcZZkU1rSuYVlLwuFvS9hcWxlRmX8UVluG0L+e7ETZtJk2JtsSe89",
-	"PekIJrgYPHpJ0B4hmR6druGzR+4OT8Gn7KJQ8OUzcojIQlhLtBH6jSWymAzTpQw29V9hRVCmQqCFBkjQ",
-	"1c59YKcFWtgPQQs0IIeI0ILPbocMp/FDM+tDeWtrGVOaITsn1J8eGZX0qBwKsqKkhmC0VGL8q10ciuo3",
-	"eFyu10v1Qw+0y+o1kJfm8mrU00Z9X66+fYXtqCAJk++KhIr7TrZouAJ83DbTPJm8rKd5yAt2ZaBTA4y/",
-	"MjHaouHi3DTWFfpEHXY/0UihfmYOfL8AE2y1f0ZqSrqby90IqQhT/Rz3KzIFS+bDU7Ba9HvHOvblNe75",
-	"M+MeWvi0mM5scbmxxf2Bzaw9VvIbx9/gJXtUq+Xqi3pQL3k41BgaGGP1oDa5y0nOme326vju3Pqf9Mah",
-	"q8lGOfc2lS7y+wCtz8PQQIjodSRooXRp6dM5c/o3AGLqOpNyAwAA",
+	"H4sIAAAAAAAC/3xSTWsbMRD9K2La4wY7Li3p3kzIJVDIPZggS+PdKauPjkZtTfB/L5LN7tZechvNx3tv",
+	"nuYdTHAxePSSoH2HZHp0uoZPHrk7PgafsotCwZdk5BCRhbC2aCP0G0tkMRmmSxtsa15hRVCmQqCFBkjQ",
+	"1clDYKcFWjgMQQs0IMeI0ILPbo8MpzGhmfWxvLW1jCktkJ0L6k+PjEp6VA4FWVFSQzBaKjH+1S4ORfUr",
+	"3K8fHtbqhx5on9VLIC/N5dWox636vt58+wq7UUESJt8VCRX3jWzRMAO83zXTPuRn25AX7Mo6pwYYf2Vi",
+	"tEXBxbdpqRn2RBz2P9FIIX5iDnxrvwm2mr8gNCXdLdWuhFSEqX+J+wWZgiXz4SFYLfqtYx378hp/+TPj",
+	"AVr4tJqObHW5sNXteS18eqzkV36/wnP2qDbrzRd1p57zcKwxNDDG6k5tc5eTnCu73ez0btz6n/TKodlm",
+	"o5xbm8oU+UOA1udhaCBE9DoStFCmtPTpXDn9GwCVEboWcAMAAA==",
 }
 
 // GetSwagger returns the content of the embedded swagger specification file
