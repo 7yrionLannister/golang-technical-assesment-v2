@@ -37,4 +37,11 @@ Run the tests using:
 make test
 ```
 
+Repository integration tests run against an isolated schema in Postgres. Start the database and set `TEST_DATABASE_URL` to enable them:
+```sh
+make docker-up
+TEST_DATABASE_URL="postgres://dev-user:dev-password@localhost:5432/meters?sslmode=disable" \
+  go test ./internal/application/repository -run PostgresIntegration
+```
+
 <!-- TODO: k6 integration tests -->
