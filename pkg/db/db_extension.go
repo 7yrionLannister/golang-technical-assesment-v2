@@ -10,6 +10,7 @@ import (
 	"github.com/7yrionLannister/golang-technical-assesment-v2/pkg/log"
 	"github.com/7yrionLannister/golang-technical-assesment-v2/pkg/util"
 	"github.com/google/uuid"
+	"gorm.io/gorm"
 )
 
 const (
@@ -18,7 +19,7 @@ const (
 )
 
 // Read data from test.csv and import it into the database
-func (gDB *GormDatabase) ImportTestData() error {
+func ImportTestData(gDB *gorm.DB) error {
 	// Read data from file
 	log.L.Debug("Importing data from file")
 	file, err := os.Open(dataFile)
@@ -47,7 +48,7 @@ func (gDB *GormDatabase) ImportTestData() error {
 	}
 	// Batch insert for efficiency
 
-	err = gDB.CreateInBatches(energyConsumptions, batchSize)
+	err = gDB.CreateInBatches(energyConsumptions, batchSize).Error
 	if err != nil {
 		return util.HandleError(err, "Failed to create in batches")
 	}

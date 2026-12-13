@@ -2,6 +2,7 @@
 package repositoryfakes
 
 import (
+	"context"
 	"sync"
 	"time"
 
@@ -10,44 +11,46 @@ import (
 )
 
 type FakeEnergyConsumptionRepositoryInterface struct {
-	GetEnergyConsumptionsByMeterIdBetweenDatesStub        func([]uint8, time.Time, time.Time) ([]view.EnergyConsumption, error)
-	getEnergyConsumptionsByMeterIdBetweenDatesMutex       sync.RWMutex
-	getEnergyConsumptionsByMeterIdBetweenDatesArgsForCall []struct {
-		arg1 []uint8
-		arg2 time.Time
+	GetDailyEnergyConsumptionsBetweenDatesStub        func(context.Context, []uint8, time.Time, time.Time) ([]view.DailyEnergyConsumption, error)
+	getDailyEnergyConsumptionsBetweenDatesMutex       sync.RWMutex
+	getDailyEnergyConsumptionsBetweenDatesArgsForCall []struct {
+		arg1 context.Context
+		arg2 []uint8
 		arg3 time.Time
+		arg4 time.Time
 	}
-	getEnergyConsumptionsByMeterIdBetweenDatesReturns struct {
-		result1 []view.EnergyConsumption
+	getDailyEnergyConsumptionsBetweenDatesReturns struct {
+		result1 []view.DailyEnergyConsumption
 		result2 error
 	}
-	getEnergyConsumptionsByMeterIdBetweenDatesReturnsOnCall map[int]struct {
-		result1 []view.EnergyConsumption
+	getDailyEnergyConsumptionsBetweenDatesReturnsOnCall map[int]struct {
+		result1 []view.DailyEnergyConsumption
 		result2 error
 	}
 	invocations      map[string][][]interface{}
 	invocationsMutex sync.RWMutex
 }
 
-func (fake *FakeEnergyConsumptionRepositoryInterface) GetEnergyConsumptionsByMeterIdBetweenDates(arg1 []uint8, arg2 time.Time, arg3 time.Time) ([]view.EnergyConsumption, error) {
-	var arg1Copy []uint8
-	if arg1 != nil {
-		arg1Copy = make([]uint8, len(arg1))
-		copy(arg1Copy, arg1)
+func (fake *FakeEnergyConsumptionRepositoryInterface) GetDailyEnergyConsumptionsBetweenDates(arg1 context.Context, arg2 []uint8, arg3 time.Time, arg4 time.Time) ([]view.DailyEnergyConsumption, error) {
+	var arg2Copy []uint8
+	if arg2 != nil {
+		arg2Copy = make([]uint8, len(arg2))
+		copy(arg2Copy, arg2)
 	}
-	fake.getEnergyConsumptionsByMeterIdBetweenDatesMutex.Lock()
-	ret, specificReturn := fake.getEnergyConsumptionsByMeterIdBetweenDatesReturnsOnCall[len(fake.getEnergyConsumptionsByMeterIdBetweenDatesArgsForCall)]
-	fake.getEnergyConsumptionsByMeterIdBetweenDatesArgsForCall = append(fake.getEnergyConsumptionsByMeterIdBetweenDatesArgsForCall, struct {
-		arg1 []uint8
-		arg2 time.Time
+	fake.getDailyEnergyConsumptionsBetweenDatesMutex.Lock()
+	ret, specificReturn := fake.getDailyEnergyConsumptionsBetweenDatesReturnsOnCall[len(fake.getDailyEnergyConsumptionsBetweenDatesArgsForCall)]
+	fake.getDailyEnergyConsumptionsBetweenDatesArgsForCall = append(fake.getDailyEnergyConsumptionsBetweenDatesArgsForCall, struct {
+		arg1 context.Context
+		arg2 []uint8
 		arg3 time.Time
-	}{arg1Copy, arg2, arg3})
-	stub := fake.GetEnergyConsumptionsByMeterIdBetweenDatesStub
-	fakeReturns := fake.getEnergyConsumptionsByMeterIdBetweenDatesReturns
-	fake.recordInvocation("GetEnergyConsumptionsByMeterIdBetweenDates", []interface{}{arg1Copy, arg2, arg3})
-	fake.getEnergyConsumptionsByMeterIdBetweenDatesMutex.Unlock()
+		arg4 time.Time
+	}{arg1, arg2Copy, arg3, arg4})
+	stub := fake.GetDailyEnergyConsumptionsBetweenDatesStub
+	fakeReturns := fake.getDailyEnergyConsumptionsBetweenDatesReturns
+	fake.recordInvocation("GetDailyEnergyConsumptionsBetweenDates", []interface{}{arg1, arg2Copy, arg3, arg4})
+	fake.getDailyEnergyConsumptionsBetweenDatesMutex.Unlock()
 	if stub != nil {
-		return stub(arg1, arg2, arg3)
+		return stub(arg1, arg2, arg3, arg4)
 	}
 	if specificReturn {
 		return ret.result1, ret.result2
@@ -55,47 +58,47 @@ func (fake *FakeEnergyConsumptionRepositoryInterface) GetEnergyConsumptionsByMet
 	return fakeReturns.result1, fakeReturns.result2
 }
 
-func (fake *FakeEnergyConsumptionRepositoryInterface) GetEnergyConsumptionsByMeterIdBetweenDatesCallCount() int {
-	fake.getEnergyConsumptionsByMeterIdBetweenDatesMutex.RLock()
-	defer fake.getEnergyConsumptionsByMeterIdBetweenDatesMutex.RUnlock()
-	return len(fake.getEnergyConsumptionsByMeterIdBetweenDatesArgsForCall)
+func (fake *FakeEnergyConsumptionRepositoryInterface) GetDailyEnergyConsumptionsBetweenDatesCallCount() int {
+	fake.getDailyEnergyConsumptionsBetweenDatesMutex.RLock()
+	defer fake.getDailyEnergyConsumptionsBetweenDatesMutex.RUnlock()
+	return len(fake.getDailyEnergyConsumptionsBetweenDatesArgsForCall)
 }
 
-func (fake *FakeEnergyConsumptionRepositoryInterface) GetEnergyConsumptionsByMeterIdBetweenDatesCalls(stub func([]uint8, time.Time, time.Time) ([]view.EnergyConsumption, error)) {
-	fake.getEnergyConsumptionsByMeterIdBetweenDatesMutex.Lock()
-	defer fake.getEnergyConsumptionsByMeterIdBetweenDatesMutex.Unlock()
-	fake.GetEnergyConsumptionsByMeterIdBetweenDatesStub = stub
+func (fake *FakeEnergyConsumptionRepositoryInterface) GetDailyEnergyConsumptionsBetweenDatesCalls(stub func(context.Context, []uint8, time.Time, time.Time) ([]view.DailyEnergyConsumption, error)) {
+	fake.getDailyEnergyConsumptionsBetweenDatesMutex.Lock()
+	defer fake.getDailyEnergyConsumptionsBetweenDatesMutex.Unlock()
+	fake.GetDailyEnergyConsumptionsBetweenDatesStub = stub
 }
 
-func (fake *FakeEnergyConsumptionRepositoryInterface) GetEnergyConsumptionsByMeterIdBetweenDatesArgsForCall(i int) ([]uint8, time.Time, time.Time) {
-	fake.getEnergyConsumptionsByMeterIdBetweenDatesMutex.RLock()
-	defer fake.getEnergyConsumptionsByMeterIdBetweenDatesMutex.RUnlock()
-	argsForCall := fake.getEnergyConsumptionsByMeterIdBetweenDatesArgsForCall[i]
-	return argsForCall.arg1, argsForCall.arg2, argsForCall.arg3
+func (fake *FakeEnergyConsumptionRepositoryInterface) GetDailyEnergyConsumptionsBetweenDatesArgsForCall(i int) (context.Context, []uint8, time.Time, time.Time) {
+	fake.getDailyEnergyConsumptionsBetweenDatesMutex.RLock()
+	defer fake.getDailyEnergyConsumptionsBetweenDatesMutex.RUnlock()
+	argsForCall := fake.getDailyEnergyConsumptionsBetweenDatesArgsForCall[i]
+	return argsForCall.arg1, argsForCall.arg2, argsForCall.arg3, argsForCall.arg4
 }
 
-func (fake *FakeEnergyConsumptionRepositoryInterface) GetEnergyConsumptionsByMeterIdBetweenDatesReturns(result1 []view.EnergyConsumption, result2 error) {
-	fake.getEnergyConsumptionsByMeterIdBetweenDatesMutex.Lock()
-	defer fake.getEnergyConsumptionsByMeterIdBetweenDatesMutex.Unlock()
-	fake.GetEnergyConsumptionsByMeterIdBetweenDatesStub = nil
-	fake.getEnergyConsumptionsByMeterIdBetweenDatesReturns = struct {
-		result1 []view.EnergyConsumption
+func (fake *FakeEnergyConsumptionRepositoryInterface) GetDailyEnergyConsumptionsBetweenDatesReturns(result1 []view.DailyEnergyConsumption, result2 error) {
+	fake.getDailyEnergyConsumptionsBetweenDatesMutex.Lock()
+	defer fake.getDailyEnergyConsumptionsBetweenDatesMutex.Unlock()
+	fake.GetDailyEnergyConsumptionsBetweenDatesStub = nil
+	fake.getDailyEnergyConsumptionsBetweenDatesReturns = struct {
+		result1 []view.DailyEnergyConsumption
 		result2 error
 	}{result1, result2}
 }
 
-func (fake *FakeEnergyConsumptionRepositoryInterface) GetEnergyConsumptionsByMeterIdBetweenDatesReturnsOnCall(i int, result1 []view.EnergyConsumption, result2 error) {
-	fake.getEnergyConsumptionsByMeterIdBetweenDatesMutex.Lock()
-	defer fake.getEnergyConsumptionsByMeterIdBetweenDatesMutex.Unlock()
-	fake.GetEnergyConsumptionsByMeterIdBetweenDatesStub = nil
-	if fake.getEnergyConsumptionsByMeterIdBetweenDatesReturnsOnCall == nil {
-		fake.getEnergyConsumptionsByMeterIdBetweenDatesReturnsOnCall = make(map[int]struct {
-			result1 []view.EnergyConsumption
+func (fake *FakeEnergyConsumptionRepositoryInterface) GetDailyEnergyConsumptionsBetweenDatesReturnsOnCall(i int, result1 []view.DailyEnergyConsumption, result2 error) {
+	fake.getDailyEnergyConsumptionsBetweenDatesMutex.Lock()
+	defer fake.getDailyEnergyConsumptionsBetweenDatesMutex.Unlock()
+	fake.GetDailyEnergyConsumptionsBetweenDatesStub = nil
+	if fake.getDailyEnergyConsumptionsBetweenDatesReturnsOnCall == nil {
+		fake.getDailyEnergyConsumptionsBetweenDatesReturnsOnCall = make(map[int]struct {
+			result1 []view.DailyEnergyConsumption
 			result2 error
 		})
 	}
-	fake.getEnergyConsumptionsByMeterIdBetweenDatesReturnsOnCall[i] = struct {
-		result1 []view.EnergyConsumption
+	fake.getDailyEnergyConsumptionsBetweenDatesReturnsOnCall[i] = struct {
+		result1 []view.DailyEnergyConsumption
 		result2 error
 	}{result1, result2}
 }

@@ -1,262 +1,121 @@
 package api
 
 import (
+	"context"
 	"errors"
 	"os"
-	"reflect"
 	"testing"
 	"time"
 
+	"github.com/7yrionLannister/golang-technical-assesment-v2/internal/application/consumptionreport"
 	"github.com/7yrionLannister/golang-technical-assesment-v2/internal/application/repository/repositoryfakes"
-	"github.com/7yrionLannister/golang-technical-assesment-v2/internal/domain/dto"
 	"github.com/7yrionLannister/golang-technical-assesment-v2/internal/domain/view"
-	"github.com/7yrionLannister/golang-technical-assesment-v2/pkg/env"
 	"github.com/7yrionLannister/golang-technical-assesment-v2/pkg/log"
-	"github.com/go-faker/faker/v4"
 	"github.com/oapi-codegen/runtime/types"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
-
-var (
-	mockRepo   *repositoryfakes.FakeEnergyConsumptionRepositoryInterface
-	controller EnergyConsumptionServiceInterface
-)
-
-var expectedResult = []dto.EnergyConsumption{
-	{MeterId: 0, Active: []float32{1, 0}},
-	{MeterId: 1, Active: []float32{0, 11}},
-}
 
 func TestMain(m *testing.M) {
-	log.L.InitLogger(env.Env.LogLevel)
-	mockRepo = new(repositoryfakes.FakeEnergyConsumptionRepositoryInterface)
-	controller = NewEnergyConsumptionService(mockRepo)
-
-	code := m.Run()
-	os.Exit(code)
+	log.L.InitLogger("error")
+	os.Exit(m.Run())
 }
 
-func mockForPeriods(metersIds []uint8) {
-	// Expect
-	data := make([]view.EnergyConsumption, 2)
-	for i := range 2 {
-		data[i] = view.EnergyConsumption{
-			MeterId:          metersIds[i],
-			Address:          faker.GetRealAddress().Address,
-			TotalConsumption: float32(i*10 + 1),
-		}
+func TestGetConsumptionMapsReportToHTTPResponse(t *testing.T) {
+	repo := new(repositoryfakes.FakeEnergyConsumptionRepositoryInterface)
+	repo.GetDailyEnergyConsumptionsBetweenDatesReturns([]view.DailyEnergyConsumption{
+		{MeterID: 1, Date: date("2025-01-02"), TotalConsumption: 4},
+		{MeterID: 2, Date: date("2025-01-01"), TotalConsumption: 3},
+	}, nil)
+	handler := NewEnergyConsumptionService(consumptionreport.New(repo))
+
+	response, err := handler.GetConsumption(context.Background(), GetConsumptionRequestObject{
+		Params: GetConsumptionParams{
+			MeterId:   []uint8{2, 1},
+			StartDate: types.Date{Time: date("2025-01-01")},
+			EndDate:   types.Date{Time: date("2025-01-02")},
+			Period:    Daily,
+		},
+	})
+
+	require.NoError(t, err)
+	result, ok := response.(GetConsumption200JSONResponse)
+	require.True(t, ok)
+	require.Len(t, result.DataGraph, 2)
+	assert.Equal(t, []string{"January 1, 2025", "January 2, 2025"}, result.Period)
+	assert.Equal(t, uint8(2), result.DataGraph[0].MeterId)
+	assert.Equal(t, []float32{3, 0}, result.DataGraph[0].Active)
+	assert.NotEmpty(t, result.DataGraph[0].Address)
+	assert.Equal(t, uint8(1), result.DataGraph[1].MeterId)
+	assert.Equal(t, []float32{0, 4}, result.DataGraph[1].Active)
+	require.Equal(t, 1, repo.GetDailyEnergyConsumptionsBetweenDatesCallCount())
+	_, meterIDs, _, _ := repo.GetDailyEnergyConsumptionsBetweenDatesArgsForCall(0)
+	assert.Equal(t, []uint8{2, 1}, meterIDs)
+}
+
+func TestGetConsumptionMapsInvalidRangeToClientError(t *testing.T) {
+	repo := new(repositoryfakes.FakeEnergyConsumptionRepositoryInterface)
+	handler := NewEnergyConsumptionService(consumptionreport.New(repo))
+
+	response, err := handler.GetConsumption(context.Background(), GetConsumptionRequestObject{
+		Params: GetConsumptionParams{
+			MeterId:   []uint8{1},
+			StartDate: types.Date{Time: date("2025-01-02")},
+			EndDate:   types.Date{Time: date("2025-01-01")},
+			Period:    Daily,
+		},
+	})
+
+	require.NoError(t, err)
+	result, ok := response.(GetConsumption400JSONResponse)
+	require.True(t, ok)
+	assert.Equal(t, "A400", result.Code)
+	assert.Zero(t, repo.GetDailyEnergyConsumptionsBetweenDatesCallCount())
+}
+
+func TestGetConsumptionMapsEmptyMeterIDsToClientError(t *testing.T) {
+	repo := new(repositoryfakes.FakeEnergyConsumptionRepositoryInterface)
+	handler := NewEnergyConsumptionService(consumptionreport.New(repo))
+
+	response, err := handler.GetConsumption(context.Background(), GetConsumptionRequestObject{
+		Params: GetConsumptionParams{
+			StartDate: types.Date{Time: date("2025-01-01")},
+			EndDate:   types.Date{Time: date("2025-01-01")},
+			Period:    Daily,
+		},
+	})
+
+	require.NoError(t, err)
+	result, ok := response.(GetConsumption400JSONResponse)
+	require.True(t, ok)
+	assert.Equal(t, "A400", result.Code)
+	assert.Zero(t, repo.GetDailyEnergyConsumptionsBetweenDatesCallCount())
+}
+
+func TestGetConsumptionMapsRepositoryErrorToServerError(t *testing.T) {
+	repo := new(repositoryfakes.FakeEnergyConsumptionRepositoryInterface)
+	repo.GetDailyEnergyConsumptionsBetweenDatesReturns(nil, errors.New("database unavailable"))
+	handler := NewEnergyConsumptionService(consumptionreport.New(repo))
+
+	response, err := handler.GetConsumption(context.Background(), GetConsumptionRequestObject{
+		Params: GetConsumptionParams{
+			MeterId:   []uint8{1},
+			StartDate: types.Date{Time: date("2025-01-01")},
+			EndDate:   types.Date{Time: date("2025-01-01")},
+			Period:    Daily,
+		},
+	})
+
+	require.Error(t, err)
+	result, ok := response.(GetConsumption500JSONResponse)
+	require.True(t, ok)
+	assert.Equal(t, "A500", result.Code)
+}
+
+func date(value string) time.Time {
+	parsed, err := time.Parse("2006-01-02", value)
+	if err != nil {
+		panic(err)
 	}
-
-	// When
-	i := mockRepo.GetEnergyConsumptionsByMeterIdBetweenDatesCallCount()
-	mockRepo.GetEnergyConsumptionsByMeterIdBetweenDatesReturnsOnCall(i, []view.EnergyConsumption{data[0], {}}, nil)
-	mockRepo.GetEnergyConsumptionsByMeterIdBetweenDatesReturnsOnCall(i+1, []view.EnergyConsumption{{}, data[1]}, nil)
-}
-
-func TestGetEnergyConsumptionsMonthly_Success(t *testing.T) {
-	// For
-	// Input
-	metersIds := []uint8{0, 1}
-	startDate, _ := time.Parse("2006-01-02", "2025-01-01")
-	endDate, _ := time.Parse("2006-01-02", "2025-02-28")
-
-	mockForPeriods(metersIds)
-
-	// Test
-	res, err := controller.GetConsumption(t.Context(), GetConsumptionRequestObject{
-		Params: GetConsumptionParams{
-			MeterId:   metersIds,
-			StartDate: types.Date{Time: startDate},
-			EndDate:   types.Date{Time: endDate},
-			Period:    Monthly,
-		},
-	})
-
-	// Assert
-	assert.NoError(t, err)
-	result, ok := res.(GetConsumption200JSONResponse)
-	assert.True(t, ok, "Conversion to 200 response failed")
-	assert.Len(t, result.DataGraph, 2)
-	assert.Condition(t, func() bool {
-		for index, expected := range expectedResult {
-			actual := result.DataGraph[index]
-			// Ignore address in comparison
-			equal := expected.MeterId == actual.MeterId && reflect.DeepEqual(expected.Active, actual.Active)
-			if !equal {
-				return false
-			}
-		}
-		return true
-	}, "result.DataGraph is not equal to expectedResult")
-	assert.Equal(t, []string{"January 2025", "February 2025"}, result.Period)
-}
-
-func TestGetEnergyConsumptionsWeekly_Success(t *testing.T) {
-	// For
-	// Input
-	metersIds := []uint8{0, 1}
-	startDate, _ := time.Parse("2006-01-02", "2025-06-01")
-	endDate, _ := time.Parse("2006-01-02", "2025-06-15")
-
-	// Expect
-	mockForPeriods(metersIds)
-
-	// Test
-	res, err := controller.GetConsumption(t.Context(), GetConsumptionRequestObject{
-		Params: GetConsumptionParams{
-			MeterId:   metersIds,
-			StartDate: types.Date{Time: startDate},
-			EndDate:   types.Date{Time: endDate},
-			Period:    Weekly,
-		},
-	})
-
-	// Assert
-	assert.NoError(t, err)
-	result, ok := res.(GetConsumption200JSONResponse)
-	assert.True(t, ok, "Conversion to 200 response failed")
-	assert.Condition(t, func() bool {
-		for index, expected := range expectedResult {
-			actual := result.DataGraph[index]
-			// Ignore address in comparison
-			equal := expected.MeterId == actual.MeterId && reflect.DeepEqual(expected.Active, actual.Active)
-			if !equal {
-				return false
-			}
-		}
-		return true
-	}, "result.DataGraph is not equal to expectedResult")
-	assert.Equal(t, []string{"June 1 - June 7", "June 8 - June 14"}, result.Period)
-}
-
-func TestGetEnergyConsumptionsDaily_Success(t *testing.T) {
-	// For
-	// Input
-	metersIds := []uint8{0, 1}
-	startDate, _ := time.Parse("2006-01-02", "2025-07-01")
-	endDate, _ := time.Parse("2006-01-02", "2025-07-03")
-
-	// Expect
-	mockForPeriods(metersIds)
-
-	// Test
-	res, err := controller.GetConsumption(t.Context(), GetConsumptionRequestObject{
-		Params: GetConsumptionParams{
-			MeterId:   metersIds,
-			StartDate: types.Date{Time: startDate},
-			EndDate:   types.Date{Time: endDate},
-			Period:    Daily,
-		},
-	})
-
-	// Assert
-	assert.NoError(t, err)
-	result, ok := res.(GetConsumption200JSONResponse)
-	assert.True(t, ok, "Conversion to 200 response failed")
-	assert.Len(t, result.DataGraph, 2)
-	assert.Condition(t, func() bool {
-		for index, expected := range expectedResult {
-			actual := result.DataGraph[index]
-			// Ignore address in comparison
-			equal := expected.MeterId == actual.MeterId && reflect.DeepEqual(expected.Active, actual.Active)
-			if !equal {
-				return false
-			}
-		}
-		return true
-	}, "result.DataGraph is not equal to expectedResult")
-	assert.Equal(t, []string{"July 1", "July 2"}, result.Period)
-}
-
-func TestGetEnergyConsumptionsMonthly_Error(t *testing.T) {
-	// For
-	// Input
-	metersIds := []uint8{0, 1}
-	startDate, _ := time.Parse("2006-01-02", "2024-01-01")
-	endDate, _ := time.Parse("2006-01-02", "2024-02-27")
-
-	// Expect
-	expectedErr := errors.New("database error")
-
-	// When
-	mockRepo.GetEnergyConsumptionsByMeterIdBetweenDatesReturns(nil, expectedErr)
-
-	// Test
-	res, err := controller.GetConsumption(t.Context(), GetConsumptionRequestObject{
-		Params: GetConsumptionParams{
-			MeterId:   metersIds,
-			StartDate: types.Date{Time: startDate},
-			EndDate:   types.Date{Time: endDate},
-			Period:    Monthly,
-		},
-	})
-
-	// Assert
-	result, ok := res.(GetConsumption500JSONResponse)
-	assert.True(t, ok, "Conversion to 500 response failed")
-	assert.Equal(t, "A500", result.Code)
-	assert.Error(t, err)
-	assert.Contains(t, err.Error(), "database error")
-}
-
-func TestGetEnergyConsumptionsWeekly_Error(t *testing.T) {
-	// For
-	// Input
-	metersIds := []uint8{0, 1}
-	startDate, _ := time.Parse("2006-01-02", "2024-02-01")
-	endDate, _ := time.Parse("2006-01-02", "2024-03-01")
-
-	// Expect
-	expectedErr := errors.New("database error")
-
-	// When
-	mockRepo.GetEnergyConsumptionsByMeterIdBetweenDatesReturns(nil, expectedErr)
-
-	// Test
-	res, err := controller.GetConsumption(t.Context(), GetConsumptionRequestObject{
-		Params: GetConsumptionParams{
-			MeterId:   metersIds,
-			StartDate: types.Date{Time: startDate},
-			EndDate:   types.Date{Time: endDate},
-			Period:    Weekly,
-		},
-	})
-
-	// Assert
-	result, ok := res.(GetConsumption500JSONResponse)
-	assert.True(t, ok, "Conversion to 500 response failed")
-	assert.Equal(t, "A500", result.Code)
-	assert.Error(t, err)
-	assert.Contains(t, err.Error(), "database error")
-}
-
-func TestGetEnergyConsumptionsDaily_Error(t *testing.T) {
-	// For
-	// Input
-	metersIds := []uint8{0, 1}
-	startDate, _ := time.Parse("2006-01-02", "2024-02-01")
-	endDate, _ := time.Parse("2006-01-02", "2024-03-01")
-
-	// Expect
-	expectedErr := errors.New("database error")
-
-	// When
-	mockRepo.GetEnergyConsumptionsByMeterIdBetweenDatesReturns(nil, expectedErr)
-
-	// Test
-	res, err := controller.GetConsumption(t.Context(), GetConsumptionRequestObject{
-		Params: GetConsumptionParams{
-			MeterId:   metersIds,
-			StartDate: types.Date{Time: startDate},
-			EndDate:   types.Date{Time: endDate},
-			Period:    Daily,
-		},
-	})
-
-	// Assert
-	result, ok := res.(GetConsumption500JSONResponse)
-	assert.True(t, ok, "Conversion to 500 response failed")
-	assert.Equal(t, "A500", result.Code)
-	assert.Error(t, err)
-	assert.Contains(t, err.Error(), "database error")
+	return parsed
 }

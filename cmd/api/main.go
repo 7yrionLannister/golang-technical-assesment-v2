@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 
+	"github.com/7yrionLannister/golang-technical-assesment-v2/internal/application/consumptionreport"
 	"github.com/7yrionLannister/golang-technical-assesment-v2/internal/application/repository"
 	"github.com/7yrionLannister/golang-technical-assesment-v2/internal/interface/api"
 	"github.com/7yrionLannister/golang-technical-assesment-v2/internal/interface/middleware"
@@ -33,13 +34,12 @@ func main() {
 	log.L.Debug("Initialized application")
 
 	// Start DB
-	DB := new(db.GormDatabase)
-	err = DB.InitDatabaseConnection()
+	database, err := db.OpenDatabase()
 	if err != nil {
 		log.L.Error("Error initializing database connection", "error", err)
 		os.Exit(1)
 	}
-	err = DB.ImportTestData()
+	err = db.ImportTestData(database)
 	if err != nil {
 		log.L.Warn("Error importing test data", "error", err)
 	}
@@ -53,8 +53,9 @@ func main() {
 	// Clear out the servers array in the swagger spec, that skips validating
 	// that server names match. We don't know how this thing will be run.
 	swagger.Servers = nil
-	consumptionRepo := repository.NewEnergyConsumptionRepository(DB)
-	consumptionApi := api.NewEnergyConsumptionService(consumptionRepo)
+	consumptionRepo := repository.NewEnergyConsumptionRepository(database)
+	consumptionReport := consumptionreport.New(consumptionRepo)
+	consumptionApi := api.NewEnergyConsumptionService(consumptionReport)
 	strictServer := api.NewStrictHandlerWithOptions(consumptionApi, nil, api.StrictHTTPServerOptions{
 		ResponseErrorHandlerFunc: func(w http.ResponseWriter, r *http.Request, err error) {
 			unexpectedResponse := api.GetConsumption500JSONResponse{
